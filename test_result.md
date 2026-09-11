@@ -186,6 +186,18 @@ frontend:
         agent: "main"
         comment: "Inspired by a competitor app's screenshots (user-provided) -- adapted, not copied; skipped their premium paywall and compiler stat as not relevant here. (1) themePreference replaces darkMode boolean in progressStore, with migration for old persisted/exported darkMode values; useTheme() resolves 'system' via react-native's useColorScheme(). Settings APPEARANCE section now has System/Light/Dark chips (testIDs theme-option-<pref>). (2) textSizeScale (small/medium/large/xlarge) scales only lesson body copy + key points via multipliers in colors.ts; Settings has 4 chips (testIDs text-size-<scale>). (3) Each badge in achievements.ts got a short `requirement` field (e.g. '10 lessons', '3-day streak'), shown under the title on locked grid cells only (progress.tsx). Also fixed Settings' hardcoded '1.0.0' version string to read live from Constants.expoConfig?.version. Verified via Playwright: theme chips (System correctly resolves against browser OS scheme, Dark forces dark colors), text-size chips (visual diff of Small vs Extra Large on a real lesson), badge requirement hints all render, zero console errors. Required a Metro cache clear (`expo start -c`) after the store schema change."
 
+  - task: "OTA content update system (Expo Updates / EAS Update)"
+    implemented: true
+    working: "NA"
+    file: "/app/frontend/src/types/updates.ts, /app/frontend/src/services/updateService.ts, /app/frontend/src/hooks/useCheckUpdates.ts, /app/frontend/app/(tabs)/settings.tsx, /app/frontend/app/_layout.tsx, /app/frontend/app.json"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Lets new lessons/quizzes ship without a Play Store resubmission (same runtimeVersion, appVersion policy). expo-updates ~29.0.20 was already installed and app.json already had the EAS update URL + projectId; added enabled/checkAutomatically=ON_ERROR_RECOVERY/fallbackToCacheTimeout=0 so JS drives checks (channels stay in eas.json per build profile - NOT pinned in app.json). updateService.ts: isUpdatesSupported() (false on web/Expo Go/dev), checkForUpdate()/downloadUpdate()/applyUpdate() all failure-tolerant with 15s/120s timeouts, metadata persisted as a JSON string under its own AsyncStorage key 'learn-python-update-meta' (never touches 'learn-python-progress'), corrupt/partial blob falls back to DEFAULT_UPDATE_METADATA, subscribeToUpdateState() streams 0..1 download progress from Updates.addUpdatesStateChangeListener. useCheckUpdates() hook: single UpdateStatus state machine (idle/checking/up-to-date/available/downloading/downloaded/applying/error/unsupported), rehydrates last-checked + pending update from storage on mount, one tap runs check->auto-download, dismissError/retry. Settings UPDATES section: 'Check for updates' row with live sub-label + spinner, ProgressBar + %, 'Restart to apply update' button when staged, 'tap to retry' row on error, toasts on state transitions, 'Content revision' (updateId prefix) shown in ABOUT. _layout.tsx fires syncRuntimeMetadata() + silent runBackgroundUpdateCheck({autoDownload:true}) once per cold start. tsc clean, eslint clean. NOT verified on a device: real check/download/apply against a published `eas update` needs a dev/preview build - web preview reports unsupported by design. Publish flow: `eas update --branch production --message '...'`."
+
 agent_communication:
   - agent: "main"
     message: "Iteration 2: verify new Lesson Search (search bar on Courses tab, testIDs: lesson-search-input, search-result-<id>, search-clear-button, search-empty-state) and confirm existing streaks feature updates after completing a lesson. Offline app, no backend."

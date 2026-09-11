@@ -1,12 +1,13 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as DocumentPicker from "expo-document-picker";
 import { File, Paths } from "expo-file-system";
 import * as Haptics from "expo-haptics";
 import * as Linking from "expo-linking";
 import * as Sharing from "expo-sharing";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Modal,
   Pressable,
   ScrollView,
@@ -17,6 +18,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ProgressBar } from "@/src/components/ProgressBar";
+import { useCheckUpdates } from "@/src/hooks/useCheckUpdates";
 import {
   applyProgressSnapshot,
   getProgressSnapshot,
@@ -41,6 +44,9 @@ const THEME_OPTION_LABELS: Record<ThemePreference, string> = {
   dark: "Dark",
 };
 
+const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.rahulprakash.pylessonhub";
+
 const REMINDER_TIME_PRESETS: { label: string; hour: number; minute: number }[] = [
   { label: "9:00 AM", hour: 9, minute: 0 },
   { label: "1:00 PM", hour: 13, minute: 0 },
@@ -52,6 +58,23 @@ function formatReminderTime(hour: number, minute: number): string {
   const period = hour >= 12 ? "PM" : "AM";
   const h12 = hour % 12 === 0 ? 12 : hour % 12;
   return `${h12}:${String(minute).padStart(2, "0")} ${period}`;
+}
+
+// "just now" / "5m ago" / "3h ago" / "2d ago" — falls back to a date for
+// anything older than a week. Tolerates a missing or unparseable timestamp.
+function formatRelativeTime(iso: string | null): string {
+  if (!iso) return "";
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+  const diffMs = Date.now() - then;
+  if (diffMs < 60_000) return "just now";
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
 }
 
 export default function SettingsScreen() {
@@ -67,6 +90,8 @@ export default function SettingsScreen() {
   const dailyReminderMinute = useProgressStore((s) => s.dailyReminderMinute);
   const setDailyReminderEnabled = useProgressStore((s) => s.setDailyReminderEnabled);
   const setDailyReminderTime = useProgressStore((s) => s.setDailyReminderTime);
+
+  const updates = useCheckUpdates();
 
   const [confirmVisible, setConfirmVisible] = useState(false);
   const [pendingImport, setPendingImport] = useState<ProgressSnapshot | null>(
@@ -85,6 +110,40 @@ export default function SettingsScreen() {
         : Haptics.NotificationFeedbackType.Error,
     );
     setTimeout(() => setToast(null), 2500);
+  };
+
+  // Surface OTA state changes as toasts, but only after a transition (not on
+  // the initial rehydrate from AsyncStorage).
+  const prevUpdateStatus = useRef(updates.status);
+  useEffect(() => {
+    const prev = prevUpdateStatus.current;
+    prevUpdateStatus.current = updates.status;
+    if (prev === updates.status) return;
+    if (updates.status === "up-to-date" && prev === "checking") {
+      showToast("You have the latest lessons");
+    } else if (updates.status === "downloaded") {
+      showToast("Update downloaded — restart to apply");
+    } else if (
+      updates.status === "error" &&
+      (prev === "checking" || prev === "downloading")
+    ) {
+      showToast(updates.error ?? "Update failed", "error");
+    }
+  }, [updates.status, updates.error]);
+
+  const onCheckUpdates = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await updates.check();
+  };
+
+  const onApplyUpdate = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    void updates.applyAndRestart();
+  };
+
+  const onRetryUpdate = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    await updates.retry();
   };
 
   const onSelectTheme = (pref: ThemePreference) => {
@@ -205,6 +264,19 @@ export default function SettingsScreen() {
 
   const onMoreApps = () =>
     openLink("https://play.google.com/store/apps/dev?id=8034666750185557028");
+
+  const onRateUs = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    try {
+      // The Play Store app claims this https link on Android; elsewhere it
+      // opens in the browser. `market://` isn't used — it throws on devices
+      // without the Play Store, which is exactly the fallback case we want to
+      // catch below.
+      await Linking.openURL(PLAY_STORE_URL);
+    } catch {
+      showToast("Couldn't open the Play Store", "error");
+    }
+  };
 
   const onSendFeedback = () => openLink("mailto:admin@rahulprakash.co.in");
 
@@ -478,6 +550,27 @@ export default function SettingsScreen() {
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
           </Pressable>
           <Pressable
+            testID="rate-us-button"
+            style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}
+            onPress={onRateUs}
+          >
+            <View style={styles.rowLeft}>
+              <View
+                style={[styles.rowIcon, { backgroundColor: colors.brandTertiary }]}
+              >
+                <MaterialCommunityIcons
+                  name="star-outline"
+                  size={18}
+                  color={colors.brand}
+                />
+              </View>
+              <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
+                Rate us
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          </Pressable>
+          <Pressable
             testID="send-feedback-button"
             style={styles.row}
             onPress={onSendFeedback}
@@ -489,11 +582,146 @@ export default function SettingsScreen() {
                 <Ionicons name="mail" size={18} color={colors.brand} />
               </View>
               <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
-                Send feedback
+                Send Feedback
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={colors.muted} />
           </Pressable>
+        </View>
+
+        <Text style={[styles.section, { color: colors.muted }]}>UPDATES</Text>
+        <View
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+        >
+          <Pressable
+            testID="check-updates-button"
+            style={[
+              styles.row,
+              (updates.restartRequired || updates.status === "error") &&
+                styles.rowBorder,
+              { borderColor: colors.divider },
+            ]}
+            onPress={onCheckUpdates}
+            disabled={
+              !updates.supported ||
+              updates.status === "checking" ||
+              updates.status === "downloading" ||
+              updates.status === "applying"
+            }
+          >
+            <View style={[styles.rowLeft, { flex: 1, marginRight: spacing.sm }]}>
+              <View
+                style={[styles.rowIcon, { backgroundColor: colors.brandTertiary }]}
+              >
+                <Ionicons
+                  name="cloud-download-outline"
+                  size={18}
+                  color={colors.brand}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
+                  Check for updates
+                </Text>
+                <Text
+                  testID="update-status-message"
+                  style={[styles.rowSub, { color: colors.muted }]}
+                >
+                  {updates.supported
+                    ? updates.lastCheckedAt &&
+                      (updates.status === "idle" ||
+                        updates.status === "up-to-date")
+                      ? `${updates.message} · checked ${formatRelativeTime(
+                          updates.lastCheckedAt,
+                        )}`
+                      : updates.message
+                    : "Updates are delivered in the published app"}
+                </Text>
+              </View>
+            </View>
+            {updates.status === "checking" ||
+            updates.status === "downloading" ||
+            updates.status === "applying" ? (
+              <ActivityIndicator color={colors.brand} />
+            ) : (
+              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            )}
+          </Pressable>
+
+          {updates.status === "downloading" && updates.progress !== null && (
+            <View style={styles.updateProgressRow}>
+              <View style={{ flex: 1 }}>
+                <ProgressBar
+                  progress={updates.progress}
+                  testID="update-progress-bar"
+                />
+              </View>
+              <Text style={[styles.updateProgressText, { color: colors.muted }]}>
+                {Math.round(updates.progress * 100)}%
+              </Text>
+            </View>
+          )}
+
+          {updates.restartRequired && (
+            <Pressable
+              testID="restart-to-update-button"
+              style={[
+                styles.row,
+                updates.status === "error" && styles.rowBorder,
+                { borderColor: colors.divider },
+              ]}
+              onPress={onApplyUpdate}
+            >
+              <View style={styles.rowLeft}>
+                <View
+                  style={[
+                    styles.rowIcon,
+                    { backgroundColor: colors.brandTertiary },
+                  ]}
+                >
+                  <Ionicons name="refresh" size={18} color={colors.brand} />
+                </View>
+                <Text style={[styles.rowLabel, { color: colors.brand }]}>
+                  Restart to apply update
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color={colors.brand} />
+            </Pressable>
+          )}
+
+          {updates.status === "error" && (
+            <Pressable
+              testID="update-retry-button"
+              style={styles.row}
+              onPress={onRetryUpdate}
+            >
+              <View
+                style={[styles.rowLeft, { flex: 1, marginRight: spacing.sm }]}
+              >
+                <View style={[styles.rowIcon, { backgroundColor: "#FDE7E7" }]}>
+                  <Ionicons
+                    name="alert-circle"
+                    size={18}
+                    color={colors.error}
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.rowLabel, { color: colors.error }]}>
+                    Update failed — tap to retry
+                  </Text>
+                  {updates.error && (
+                    <Text
+                      style={[styles.rowSub, { color: colors.muted }]}
+                      numberOfLines={2}
+                    >
+                      {updates.error}
+                    </Text>
+                  )}
+                </View>
+              </View>
+              <Ionicons name="refresh" size={18} color={colors.error} />
+            </Pressable>
+          )}
         </View>
 
         <Text style={[styles.section, { color: colors.muted }]}>ABOUT</Text>
@@ -508,6 +736,21 @@ export default function SettingsScreen() {
               {Constants.expoConfig?.version ?? "1.0.1"}
             </Text>
           </View>
+          {updates.currentUpdateId && (
+            <View
+              style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}
+            >
+              <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
+                Content revision
+              </Text>
+              <Text
+                testID="current-update-id"
+                style={[styles.rowValue, { color: colors.muted }]}
+              >
+                {updates.currentUpdateId.slice(0, 8)}
+              </Text>
+            </View>
+          )}
           <View style={styles.aboutBody}>
             <View style={styles.aboutHeader}>
               <Ionicons name="logo-python" size={26} color={colors.brand} />
@@ -667,6 +910,14 @@ const styles = StyleSheet.create({
   },
   timeChipText: { fontSize: 13, fontWeight: "700" },
   clearedNote: { fontSize: 14, fontWeight: "600", marginTop: spacing.sm },
+  updateProgressRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
+  },
+  updateProgressText: { fontSize: 13, fontWeight: "700", minWidth: 38, textAlign: "right" },
   aboutBody: { padding: spacing.md, gap: spacing.sm },
   aboutHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   aboutTitle: { fontSize: 18, fontWeight: "700" },

@@ -8,6 +8,10 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { BadgeUnlockToast } from "@/src/components/BadgeUnlockToast";
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
+import {
+  runBackgroundUpdateCheck,
+  syncRuntimeMetadata,
+} from "@/src/services/updateService";
 import { useProgressStore } from "@/src/store/progressStore";
 import { useTheme } from "@/src/theme/useTheme";
 import { silentlyResyncDailyReminder } from "@/src/utils/reminders";
@@ -65,6 +69,20 @@ export default function RootLayout() {
       dailyReminderMinute,
     );
   }, [hasHydrated]);
+
+  // Once per cold start: record the running bundle into update metadata, then
+  // silently check for (and pre-download) a newer content bundle. All failures
+  // are captured in AsyncStorage — this never blocks or surfaces UI. The
+  // downloaded bundle applies automatically on the next app restart.
+  const updateCheckRef = useRef(false);
+  useEffect(() => {
+    if (updateCheckRef.current) return;
+    updateCheckRef.current = true;
+    void (async () => {
+      await syncRuntimeMetadata();
+      await runBackgroundUpdateCheck({ autoDownload: true });
+    })();
+  }, []);
 
   // If the CDN is unreachable we fall through on error rather than wedging
   // the app — icons will tofu, but the app still boots.
