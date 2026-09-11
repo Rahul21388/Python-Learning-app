@@ -14,11 +14,15 @@ import {
 } from "@/src/services/updateService";
 import { useProgressStore } from "@/src/store/progressStore";
 import { useTheme } from "@/src/theme/useTheme";
+import { showRatingPrompt } from "@/src/utils/rating";
 import { silentlyResyncDailyReminder } from "@/src/utils/reminders";
+import { storage } from "@/src/utils/storage";
 
 // Disable logbox errors etc so that users can see the app
 // and agent works as expected.
 LogBox.ignoreAllLogs(true);
+
+const RATING_SHOWN_KEY = "rating_shown_v1";
 
 // The native splash (app.json) is just a flat background color — Android 12+
 // only supports a small centered icon there, not our full illustration. We
@@ -33,6 +37,8 @@ export default function RootLayout() {
   const [loaded, error] = useIconFonts();
   const { dark } = useTheme();
   const hasHydrated = useProgressStore((s) => s._hasHydrated);
+  const quizzesTaken = useProgressStore((s) => Object.keys(s.quizScores).length);
+  const lessonsCompletedCount = useProgressStore((s) => s.lessonsCompleted.length);
 
   const onSplashLayout = useCallback(() => {
     SplashScreen.hideAsync().catch(() => {});
@@ -83,6 +89,32 @@ export default function RootLayout() {
       await runBackgroundUpdateCheck({ autoDownload: true });
     })();
   }, []);
+
+  // Native "rate this app" prompt: fires once ever, after the user's first
+  // completed quiz or their 3rd completed lesson (whichever comes first) —
+  // both are natural pause points, not mid-task. The short delay lets
+  // whatever screen transition just triggered the condition (a quiz result,
+  // a "lesson complete" toast) settle before the OS dialog appears on top of
+  // it. Guarded by a persisted flag so it never shows twice, even across
+  // reinstalls of the JS bundle via OTA.
+  useEffect(() => {
+    if (!hasHydrated) return;
+    if (quizzesTaken < 1 && lessonsCompletedCount < 3) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    void (async () => {
+      const alreadyShown = await storage.getItem(RATING_SHOWN_KEY, false);
+      if (alreadyShown || cancelled) return;
+      await storage.setItem(RATING_SHOWN_KEY, true);
+      timer = setTimeout(() => {
+        if (!cancelled) void showRatingPrompt();
+      }, 1500);
+    })();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+  }, [hasHydrated, quizzesTaken, lessonsCompletedCount]);
 
   // If the CDN is unreachable we fall through on error rather than wedging
   // the app — icons will tofu, but the app still boots.
