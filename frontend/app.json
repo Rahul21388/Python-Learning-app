@@ -61,7 +61,10 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/7e35cda0-f288-4483-8ae3-df7631365342"
+      "url": "https://u.expo.dev/7e35cda0-f288-4483-8ae3-df7631365342",
+      "enabled": true,
+      "checkAutomatically": "ON_ERROR_RECOVERY",
+      "fallbackToCacheTimeout": 0
     }
   }
 }
