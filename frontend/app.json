@@ -45,7 +45,13 @@
             "extraProguardRules": "-keep class expo.** { *; }\n-keep class com.facebook.react.** { *; }\n-keep class com.rahulprakash.pylessonhub.** { *; }\n-allowaccessmodification\n-optimizationpasses 2"
           }
         }
-      ]
+      ],
+      "expo-font",
+      "expo-image",
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true
