@@ -1,4 +1,5 @@
-import * as Notifications from "expo-notifications";
+import Constants, { ExecutionEnvironment } from "expo-constants";
+import type * as NotificationsModule from "expo-notifications";
 import { Platform } from "react-native";
 
 const REMINDER_ID = "daily-python-reminder";
@@ -10,16 +11,29 @@ export type ReminderSyncResult =
   | "permission-denied"
   | "unsupported";
 
-// Local scheduled notifications aren't available in the Expo web build.
+// Local scheduled notifications aren't available in the Expo web build, and
+// expo-notifications' native module was removed from Expo Go as of SDK 53 —
+// requiring it there throws immediately, so we must never import it eagerly.
 export function remindersSupported(): boolean {
-  return Platform.OS !== "web";
+  return (
+    Platform.OS !== "web" &&
+    Constants.executionEnvironment !== ExecutionEnvironment.StoreClient
+  );
+}
+
+let Notifications: typeof NotificationsModule;
+function notifications(): typeof NotificationsModule {
+  if (!Notifications) {
+    Notifications = require("expo-notifications");
+  }
+  return Notifications;
 }
 
 let handlerInstalled = false;
 function ensureHandler() {
   if (handlerInstalled || !remindersSupported()) return;
   handlerInstalled = true;
-  Notifications.setNotificationHandler({
+  notifications().setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
       shouldShowList: true,
@@ -30,6 +44,7 @@ function ensureHandler() {
 }
 
 async function scheduleAt(hour: number, minute: number): Promise<void> {
+  const Notifications = notifications();
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: "Daily reminder",
@@ -60,12 +75,12 @@ export async function syncDailyReminder(
 ): Promise<ReminderSyncResult> {
   if (!remindersSupported()) return "unsupported";
   ensureHandler();
-  await Notifications.cancelScheduledNotificationAsync(REMINDER_ID).catch(() => {});
+  await notifications().cancelScheduledNotificationAsync(REMINDER_ID).catch(() => {});
   if (!enabled) return "cancelled";
 
-  let status = await Notifications.getPermissionsAsync();
+  let status = await notifications().getPermissionsAsync();
   if (!status.granted) {
-    status = await Notifications.requestPermissionsAsync();
+    status = await notifications().requestPermissionsAsync();
   }
   if (!status.granted) return "permission-denied";
 
@@ -83,10 +98,10 @@ export async function silentlyResyncDailyReminder(
 ): Promise<ReminderSyncResult> {
   if (!remindersSupported()) return "unsupported";
   ensureHandler();
-  await Notifications.cancelScheduledNotificationAsync(REMINDER_ID).catch(() => {});
+  await notifications().cancelScheduledNotificationAsync(REMINDER_ID).catch(() => {});
   if (!enabled) return "cancelled";
 
-  const status = await Notifications.getPermissionsAsync();
+  const status = await notifications().getPermissionsAsync();
   if (!status.granted) return "permission-denied";
 
   await scheduleAt(hour, minute);
