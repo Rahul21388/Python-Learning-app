@@ -19,6 +19,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProgressBar } from "@/src/components/ProgressBar";
+import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import { useCheckUpdates } from "@/src/hooks/useCheckUpdates";
 import {
   applyProgressSnapshot,
@@ -766,6 +767,8 @@ export default function SettingsScreen() {
           </View>
         </View>
       </ScrollView>
+
+      <StatusBarBackdrop color={colors.surface} />
 
       <Modal
         visible={confirmVisible}

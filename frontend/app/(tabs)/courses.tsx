@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ModuleCard } from "@/src/components/ModuleCard";
 import { ProgressBar } from "@/src/components/ProgressBar";
+import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import {
   COURSE_DATA,
   LessonSearchResult,
@@ -320,6 +321,8 @@ export default function CoursesScreen() {
           );
         }}
       />
+
+      <StatusBarBackdrop color={colors.surface} />
     </View>
   );
 }

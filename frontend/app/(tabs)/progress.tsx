@@ -6,6 +6,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-nati
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProgressBar } from "@/src/components/ProgressBar";
+import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import { Badge, BADGES } from "@/src/data/achievements";
 import {
   COURSE_DATA,
@@ -270,6 +271,8 @@ export default function ProgressScreen() {
           </>
         )}
       </ScrollView>
+
+      <StatusBarBackdrop color={colors.surface} />
 
       {/* Sticky continue */}
       <View

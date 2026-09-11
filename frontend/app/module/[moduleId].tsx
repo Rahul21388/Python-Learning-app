@@ -4,6 +4,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProgressBar } from "@/src/components/ProgressBar";
+import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import { getModule, getModuleProgress } from "@/src/data/course";
 import { useProgressStore } from "@/src/store/progressStore";
 import { radius, spacing } from "@/src/theme/colors";
@@ -155,6 +156,8 @@ export default function ModuleDetailScreen() {
           );
         }}
       />
+
+      <StatusBarBackdrop color={colors.surface} />
     </View>
   );
 }

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CodeBlock } from "@/src/components/CodeBlock";
 import { QuizEngine } from "@/src/components/QuizEngine";
+import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import { findLesson } from "@/src/data/course";
 import { useProgressStore } from "@/src/store/progressStore";
 import { radius, spacing, TEXT_SIZE_MULTIPLIERS } from "@/src/theme/colors";
@@ -330,6 +331,8 @@ export default function LessonDetailScreen() {
           </View>
         )}
       </ScrollView>
+
+      <StatusBarBackdrop color={colors.surface} />
 
       {/* Sticky CTA */}
       <View
