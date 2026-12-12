@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BADGES } from "@/src/data/achievements";
 import { useProgressStore } from "@/src/store/progressStore";
-import { radius, spacing } from "@/src/theme/colors";
+import { radius, spacing, fonts } from "@/src/theme/colors";
 import { useTheme } from "@/src/theme/useTheme";
 
 const AUTO_DISMISS_MS = 3200;
@@ -109,6 +109,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  eyebrow: { fontSize: 11, fontWeight: "700", opacity: 0.75, letterSpacing: 0.5 },
-  title: { fontSize: 16, fontWeight: "800" },
+  eyebrow: { fontSize: 11, fontFamily: fonts.bodyBold, opacity: 0.75, letterSpacing: 0.5 },
+  title: { fontSize: 16, fontFamily: fonts.display},
 });

@@ -10,7 +10,7 @@ import { QuizEngine } from "@/src/components/QuizEngine";
 import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import { findLesson } from "@/src/data/course";
 import { useProgressStore } from "@/src/store/progressStore";
-import { radius, spacing, TEXT_SIZE_MULTIPLIERS } from "@/src/theme/colors";
+import { radius, spacing, TEXT_SIZE_MULTIPLIERS, fonts } from "@/src/theme/colors";
 import { useTheme } from "@/src/theme/useTheme";
 
 const NOTE_SAVE_DEBOUNCE_MS = 500;
@@ -145,9 +145,9 @@ export default function LessonDetailScreen() {
             style={styles.bookmarkBtn}
           >
             <MaterialCommunityIcons
-              name={isBookmarked ? "star" : "star-outline"}
+              name={isBookmarked ? "bookmark" : "bookmark-outline"}
               size={24}
-              color={isBookmarked ? colors.brandSecondary : colors.muted}
+              color={isBookmarked ? colors.brand : colors.muted}
             />
           </Pressable>
         </View>
@@ -178,7 +178,7 @@ export default function LessonDetailScreen() {
             styles.body,
             {
               color: colors.onSurfaceSecondary,
-              fontSize: 16 * fontScale,
+              fontSize: 16 * fontScale, fontFamily: fonts.body,
               lineHeight: 25 * fontScale,
             },
           ]}
@@ -207,7 +207,7 @@ export default function LessonDetailScreen() {
                     styles.keyText,
                     {
                       color: colors.onSurface,
-                      fontSize: 15 * fontScale,
+                      fontSize: 15 * fontScale, fontFamily: fonts.body,
                       lineHeight: 21 * fontScale,
                     },
                   ]}
@@ -269,7 +269,12 @@ export default function LessonDetailScreen() {
                 multiline
                 style={[
                   styles.notesInput,
-                  { color: colors.onSurface, backgroundColor: colors.surfaceSecondary },
+                  {
+                    color: colors.onSurface,
+                    backgroundColor: colors.surfaceSecondary,
+                    borderColor: colors.border,
+                    borderWidth: 1,
+                  },
                 ]}
               />
             </View>
@@ -341,7 +346,7 @@ export default function LessonDetailScreen() {
           {
             paddingBottom: insets.bottom + spacing.sm,
             backgroundColor: colors.surface,
-            borderTopColor: colors.border,
+            borderTopColor: colors.divider,
           },
         ]}
       >
@@ -389,7 +394,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
   },
   bookmarkBtn: { padding: 4, marginRight: -4, flexShrink: 0 },
-  backText: { fontSize: 16, fontWeight: "500", flexShrink: 1 },
+  backText: { fontSize: 16, fontFamily: fonts.bodySemi, flexShrink: 1 },
   metaRow: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm },
   timePill: {
     flexDirection: "row",
@@ -399,18 +404,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  timeText: { fontSize: 12, fontWeight: "700" },
-  h1: { fontSize: 26, fontWeight: "800", marginBottom: spacing.md },
-  body: { fontSize: 16, lineHeight: 25 },
+  timeText: { fontSize: 12, fontFamily: fonts.bodyBold},
+  h1: { fontSize: 26, fontFamily: fonts.display, marginBottom: spacing.md },
+  body: { fontSize: 16, fontFamily: fonts.body, lineHeight: 25 },
   keysBox: {
     borderRadius: radius.md,
     padding: spacing.lg,
     marginTop: spacing.lg,
     gap: spacing.sm,
   },
-  keysTitle: { fontSize: 14, fontWeight: "800", marginBottom: 2 },
+  keysTitle: { fontSize: 14, fontFamily: fonts.bodyBold, marginBottom: 2 },
   keyRow: { flexDirection: "row", gap: spacing.sm, alignItems: "flex-start" },
-  keyText: { fontSize: 15, lineHeight: 21, flex: 1 },
+  keyText: { fontSize: 15, fontFamily: fonts.body, lineHeight: 21, flex: 1 },
   quizCard: {
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -431,8 +436,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  quizTitle: { fontSize: 16, fontWeight: "700" },
-  quizSub: { fontSize: 13 },
+  quizTitle: { fontSize: 16, fontFamily: fonts.displayBold},
+  quizSub: { fontSize: 13 , fontFamily: fonts.body},
   quizContent: {
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.lg,
@@ -441,7 +446,7 @@ const styles = StyleSheet.create({
     minHeight: 100,
     borderRadius: radius.md,
     padding: spacing.md,
-    fontSize: 15,
+    fontSize: 15, fontFamily: fonts.body,
     lineHeight: 21,
     textAlignVertical: "top",
   },
@@ -452,15 +457,15 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
   },
   cta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    borderRadius: radius.md,
-    paddingVertical: 15,
+    borderRadius: radius.pill,
+    height: 54,
   },
-  ctaText: { fontSize: 16, fontWeight: "700" },
+  ctaText: { fontSize: 16, fontFamily: fonts.bodyBold },
 });

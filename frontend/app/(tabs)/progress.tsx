@@ -16,7 +16,7 @@ import {
   getOverallProgress,
 } from "@/src/data/course";
 import { useProgressStore } from "@/src/store/progressStore";
-import { radius, spacing } from "@/src/theme/colors";
+import { radius, spacing, fonts } from "@/src/theme/colors";
 import { useTheme } from "@/src/theme/useTheme";
 
 export default function ProgressScreen() {
@@ -89,7 +89,7 @@ export default function ProgressScreen() {
           <View
             style={[
               styles.overallCard,
-              { backgroundColor: colors.surfaceSecondary },
+              { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 },
             ]}
           >
             <Text style={[styles.cardLabel, { color: colors.muted }]}>
@@ -108,7 +108,7 @@ export default function ProgressScreen() {
         {/* Stats row */}
         <View style={styles.statsRow}>
           <View
-            style={[styles.statCard, { backgroundColor: colors.surfaceSecondary }]}
+            style={[styles.statCard, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
           >
             <Ionicons name="help-circle" size={22} color={colors.brand} />
             <Text style={[styles.statNum, { color: colors.onSurface }]}>
@@ -119,7 +119,7 @@ export default function ProgressScreen() {
             </Text>
           </View>
           <View
-            style={[styles.statCard, { backgroundColor: colors.surfaceSecondary }]}
+            style={[styles.statCard, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
           >
             <Ionicons name="ribbon" size={22} color={colors.success} />
             <Text style={[styles.statNum, { color: colors.onSurface }]}>
@@ -130,7 +130,7 @@ export default function ProgressScreen() {
             </Text>
           </View>
           <View
-            style={[styles.statCard, { backgroundColor: colors.surfaceSecondary }]}
+            style={[styles.statCard, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
           >
             <Ionicons name="medal" size={22} color={colors.brandSecondary} />
             <Text style={[styles.statNum, { color: colors.onSurface }]}>
@@ -210,7 +210,7 @@ export default function ProgressScreen() {
                 testID={`progress-module-${m.id}`}
                 style={[
                   styles.moduleRow,
-                  { backgroundColor: colors.surfaceSecondary },
+                  { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 },
                 ]}
               >
                 <View style={styles.moduleRowTop}>
@@ -244,7 +244,7 @@ export default function ProgressScreen() {
                     key={lessonId}
                     style={[
                       styles.quizRow,
-                      { backgroundColor: colors.surfaceSecondary },
+                      { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 },
                     ]}
                   >
                     <Text
@@ -365,7 +365,7 @@ export default function ProgressScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  h1: { fontSize: 30, fontWeight: "800", marginBottom: spacing.lg },
+  h1: { fontSize: 30, fontFamily: fonts.display, marginBottom: spacing.lg },
   grid: { flexDirection: "row", gap: spacing.md },
   streakCard: {
     flex: 1,
@@ -373,9 +373,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: 2,
   },
-  streakNum: { fontSize: 40, fontWeight: "800", marginTop: 4 },
-  streakLabel: { fontSize: 14, fontWeight: "700" },
-  streakBest: { fontSize: 12, marginTop: 6, opacity: 0.7 },
+  streakNum: { fontSize: 40, fontFamily: fonts.display, marginTop: 4 },
+  streakLabel: { fontSize: 14, fontFamily: fonts.bodyBold},
+  streakBest: { fontSize: 12, fontFamily: fonts.body, marginTop: 6, opacity: 0.7 },
   overallCard: {
     flex: 1,
     borderRadius: radius.lg,
@@ -383,9 +383,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: spacing.sm,
   },
-  cardLabel: { fontSize: 12, fontWeight: "600" },
-  overallPct: { fontSize: 34, fontWeight: "800" },
-  cardSub: { fontSize: 12 },
+  cardLabel: { fontSize: 12, fontFamily: fonts.bodySemi},
+  overallPct: { fontSize: 34, fontFamily: fonts.display},
+  cardSub: { fontSize: 12 , fontFamily: fonts.body},
   statsRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.md },
   statCard: {
     flex: 1,
@@ -393,7 +393,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     gap: 4,
   },
-  statNum: { fontSize: 24, fontWeight: "800", marginTop: 4 },
+  statNum: { fontSize: 24, fontFamily: fonts.display, marginTop: 4 },
   badgeGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -411,8 +411,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeLabel: { fontSize: 11, fontWeight: "600", textAlign: "center" },
-  badgeRequirement: { fontSize: 9, fontWeight: "600", textAlign: "center", opacity: 0.85 },
+  badgeLabel: { fontSize: 11, fontFamily: fonts.bodySemi, textAlign: "center" },
+  badgeRequirement: { fontSize: 9, fontFamily: fonts.bodySemi, textAlign: "center", opacity: 0.85 },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
@@ -435,12 +435,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: spacing.sm,
   },
-  modalTitle: { fontSize: 20, fontWeight: "800" },
-  modalText: { fontSize: 14, lineHeight: 20, textAlign: "center" },
-  modalSub: { fontSize: 13, fontWeight: "600", marginTop: spacing.xs },
+  modalTitle: { fontSize: 20, fontFamily: fonts.display},
+  modalText: { fontSize: 14, fontFamily: fonts.body, lineHeight: 20, textAlign: "center" },
+  modalSub: { fontSize: 13, fontFamily: fonts.bodySemi, marginTop: spacing.xs },
   section: {
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: fonts.bodyBold, 
     letterSpacing: 1,
     marginTop: spacing.xl,
     marginBottom: spacing.md,
@@ -451,8 +451,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  moduleTitle: { fontSize: 14, fontWeight: "600", flex: 1, paddingRight: 8 },
-  moduleCount: { fontSize: 13, fontWeight: "600" },
+  moduleTitle: { fontSize: 14, fontFamily: fonts.bodySemi, flex: 1, paddingRight: 8 },
+  moduleCount: { fontSize: 13, fontFamily: fonts.bodySemi},
   quizRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -460,13 +460,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.md,
   },
-  quizTitle: { fontSize: 14, flex: 1, paddingRight: 8 },
+  quizTitle: { fontSize: 14, fontFamily: fonts.body, flex: 1, paddingRight: 8 },
   scorePill: {
     borderRadius: radius.pill,
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
-  scorePillText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  scorePillText: { color: "#FFFFFF", fontSize: 12, fontFamily: fonts.bodyBold},
   continueWrap: {
     position: "absolute",
     left: 0,
@@ -484,6 +484,6 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: spacing.lg,
   },
-  continueText: { fontSize: 16, fontWeight: "700" },
-  continueSub: { fontSize: 13, opacity: 0.85, flex: 1, textAlign: "right" },
+  continueText: { fontSize: 16, fontFamily: fonts.displayBold},
+  continueSub: { fontSize: 13, fontFamily: fonts.body, opacity: 0.85, flex: 1, textAlign: "right" },
 });

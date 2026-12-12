@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { QuizQuestion } from "@/src/data/types";
 import { useProgressStore } from "@/src/store/progressStore";
-import { radius, spacing } from "@/src/theme/colors";
+import { radius, spacing, fonts } from "@/src/theme/colors";
 import { useTheme } from "@/src/theme/useTheme";
 
 interface Props {
@@ -70,7 +70,7 @@ export function QuizEngine({ questions, lessonId }: Props) {
     return (
       <View
         testID="quiz-result"
-        style={[styles.result, { backgroundColor: colors.surfaceSecondary }]}
+        style={[styles.result, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
       >
         <View
           style={[
@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
-  qCount: { fontSize: 13, fontWeight: "600" },
-  question: { fontSize: 18, fontWeight: "700", marginTop: spacing.sm },
+  qCount: { fontSize: 13, fontFamily: fonts.bodySemi},
+  question: { fontSize: 18, fontFamily: fonts.displayBold, marginTop: spacing.sm },
   option: {
     flexDirection: "row",
     alignItems: "center",
@@ -208,15 +208,15 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
   },
-  optionText: { fontSize: 15, fontWeight: "500", flex: 1, paddingRight: 8 },
+  optionText: { fontSize: 15, fontFamily: fonts.bodySemi, flex: 1, paddingRight: 8 },
   explanation: {
     padding: spacing.md,
     borderRadius: radius.md,
     marginTop: spacing.md,
     gap: 4,
   },
-  explTitle: { fontSize: 14, fontWeight: "700" },
-  explText: { fontSize: 14, lineHeight: 20 },
+  explTitle: { fontSize: 14, fontFamily: fonts.bodyBold},
+  explText: { fontSize: 14, fontFamily: fonts.body, lineHeight: 20 },
   nextBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     marginTop: spacing.md,
   },
-  nextText: { fontSize: 16, fontWeight: "700" },
+  nextText: { fontSize: 16, fontFamily: fonts.displayBold},
   result: {
     alignItems: "center",
     padding: spacing.xl,
@@ -241,8 +241,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: spacing.sm,
   },
-  resultScore: { fontSize: 40, fontWeight: "800" },
-  resultSub: { fontSize: 15 },
+  resultScore: { fontSize: 40, fontFamily: fonts.display},
+  resultSub: { fontSize: 15 , fontFamily: fonts.body},
   retryBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -253,5 +253,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     marginTop: spacing.sm,
   },
-  retryText: { fontSize: 15, fontWeight: "700" },
+  retryText: { fontSize: 15, fontFamily: fonts.bodyBold},
 });

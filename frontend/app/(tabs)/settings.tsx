@@ -28,14 +28,7 @@ import {
   sanitizeProgressSnapshot,
   useProgressStore,
 } from "@/src/store/progressStore";
-import {
-  radius,
-  spacing,
-  TEXT_SIZE_LABELS,
-  TEXT_SIZE_SCALES,
-  THEME_PREFERENCES,
-  ThemePreference,
-} from "@/src/theme/colors";
+import { radius, spacing, TEXT_SIZE_LABELS, TEXT_SIZE_SCALES, THEME_PREFERENCES, ThemePreference, fonts } from "@/src/theme/colors";
 import { useTheme } from "@/src/theme/useTheme";
 import { remindersSupported, syncDailyReminder } from "@/src/utils/reminders";
 
@@ -297,7 +290,7 @@ export default function SettingsScreen() {
           APPEARANCE
         </Text>
         <View
-          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
           <View style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}>
             <View style={styles.rowLeft}>
@@ -388,7 +381,7 @@ export default function SettingsScreen() {
           REMINDERS
         </Text>
         <View
-          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
           <View
             style={[
@@ -462,7 +455,7 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.muted }]}>DATA</Text>
         <View
-          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
           <Pressable
             testID="export-progress-button"
@@ -531,7 +524,7 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.muted }]}>MORE</Text>
         <View
-          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
           <Pressable
             testID="more-apps-button"
@@ -592,7 +585,7 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.muted }]}>UPDATES</Text>
         <View
-          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
           <Pressable
             testID="check-updates-button"
@@ -727,7 +720,7 @@ export default function SettingsScreen() {
 
         <Text style={[styles.section, { color: colors.muted }]}>ABOUT</Text>
         <View
-          style={[styles.group, { backgroundColor: colors.surfaceSecondary }]}
+          style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
           <View style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}>
             <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
@@ -797,7 +790,7 @@ export default function SettingsScreen() {
                 onPress={() => setConfirmVisible(false)}
                 style={[
                   styles.modalBtn,
-                  { backgroundColor: colors.surfaceSecondary },
+                  { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 },
                 ]}
               >
                 <Text style={[styles.modalBtnText, { color: colors.onSurface }]}>
@@ -846,7 +839,7 @@ export default function SettingsScreen() {
                 onPress={() => setPendingImport(null)}
                 style={[
                   styles.modalBtn,
-                  { backgroundColor: colors.surfaceSecondary },
+                  { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 },
                 ]}
               >
                 <Text style={[styles.modalBtnText, { color: colors.onSurface }]}>
@@ -872,10 +865,10 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  h1: { fontSize: 30, fontWeight: "800", marginBottom: spacing.lg },
+  h1: { fontSize: 30, fontFamily: fonts.display, marginBottom: spacing.lg },
   section: {
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: fonts.bodyBold, 
     letterSpacing: 1,
     marginTop: spacing.xl,
     marginBottom: spacing.sm,
@@ -897,9 +890,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  rowLabel: { fontSize: 16, fontWeight: "500" },
-  rowSub: { fontSize: 12, marginTop: 2 },
-  rowValue: { fontSize: 15 },
+  rowLabel: { fontSize: 16, fontFamily: fonts.bodySemi},
+  rowSub: { fontSize: 12, fontFamily: fonts.body, marginTop: 2 },
+  rowValue: { fontSize: 15 , fontFamily: fonts.body},
   reminderTimeRow: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -911,8 +904,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
   },
-  timeChipText: { fontSize: 13, fontWeight: "700" },
-  clearedNote: { fontSize: 14, fontWeight: "600", marginTop: spacing.sm },
+  timeChipText: { fontSize: 13, fontFamily: fonts.bodyBold},
+  clearedNote: { fontSize: 14, fontFamily: fonts.bodySemi, marginTop: spacing.sm },
   updateProgressRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -920,11 +913,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.md,
   },
-  updateProgressText: { fontSize: 13, fontWeight: "700", minWidth: 38, textAlign: "right" },
+  updateProgressText: { fontSize: 13, fontFamily: fonts.bodyBold, minWidth: 38, textAlign: "right" },
   aboutBody: { padding: spacing.md, gap: spacing.sm },
   aboutHeader: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  aboutTitle: { fontSize: 18, fontWeight: "700" },
-  aboutText: { fontSize: 14, lineHeight: 20 },
+  aboutTitle: { fontSize: 18, fontFamily: fonts.displayBold},
+  aboutText: { fontSize: 14, fontFamily: fonts.body, lineHeight: 20 },
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.45)",
@@ -947,8 +940,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: spacing.sm,
   },
-  modalTitle: { fontSize: 20, fontWeight: "800" },
-  modalText: { fontSize: 14, lineHeight: 20, textAlign: "center" },
+  modalTitle: { fontSize: 20, fontFamily: fonts.display},
+  modalText: { fontSize: 14, fontFamily: fonts.body, lineHeight: 20, textAlign: "center" },
   modalBtns: {
     flexDirection: "row",
     gap: spacing.md,
@@ -961,5 +954,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: "center",
   },
-  modalBtnText: { fontSize: 16, fontWeight: "700" },
+  modalBtnText: { fontSize: 16, fontFamily: fonts.displayBold},
 });

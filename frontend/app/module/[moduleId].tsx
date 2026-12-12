@@ -7,7 +7,7 @@ import { ProgressBar } from "@/src/components/ProgressBar";
 import { StatusBarBackdrop } from "@/src/components/StatusBarBackdrop";
 import { getModule, getModuleProgress } from "@/src/data/course";
 import { useProgressStore } from "@/src/store/progressStore";
-import { radius, spacing } from "@/src/theme/colors";
+import { radius, spacing, fonts } from "@/src/theme/colors";
 import { useTheme } from "@/src/theme/useTheme";
 
 export default function ModuleDetailScreen() {
@@ -61,7 +61,7 @@ export default function ModuleDetailScreen() {
             >
               <Ionicons name="chevron-back" size={22} color={colors.brand} />
               <Text style={[styles.backText, { color: colors.brand }]}>
-                Courses
+                Learn
               </Text>
             </Pressable>
 
@@ -115,10 +115,9 @@ export default function ModuleDetailScreen() {
               style={({ pressed }) => [
                 styles.lessonRow,
                 {
-                  borderBottomColor: colors.divider,
-                  backgroundColor: pressed
-                    ? colors.surfaceSecondary
-                    : "transparent",
+                  borderColor: isDone ? colors.brand : colors.border,
+                  backgroundColor: colors.surfaceSecondary,
+                  opacity: pressed ? 0.92 : 1,
                 },
               ]}
             >
@@ -128,14 +127,14 @@ export default function ModuleDetailScreen() {
                   {
                     backgroundColor: isDone
                       ? colors.success
-                      : colors.surfaceSecondary,
+                      : colors.brandTertiary,
                   },
                 ]}
               >
                 {isDone ? (
                   <Ionicons name="checkmark" size={16} color="#FFFFFF" />
                 ) : (
-                  <Text style={[styles.lessonNumText, { color: colors.muted }]}>
+                  <Text style={[styles.lessonNumText, { color: colors.onBrandTertiary }]}>
                     {index + 1}
                   </Text>
                 )}
@@ -170,7 +169,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     marginLeft: -4,
   },
-  backText: { fontSize: 16, fontWeight: "500" },
+  backText: { fontSize: 16, fontFamily: fonts.bodySemi},
   iconWrap: {
     width: 56,
     height: 56,
@@ -179,37 +178,39 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: spacing.md,
   },
-  h1: { fontSize: 26, fontWeight: "800" },
-  desc: { fontSize: 15, lineHeight: 21, marginTop: 6 },
+  h1: { fontSize: 26, fontFamily: fonts.display},
+  desc: { fontSize: 15, fontFamily: fonts.body, lineHeight: 21, marginTop: 6 },
   progressBox: { marginTop: spacing.lg, gap: spacing.sm },
   progressTop: { flexDirection: "row", justifyContent: "space-between" },
-  progressLabel: { fontSize: 13 },
-  progressPct: { fontSize: 13, fontWeight: "700" },
+  progressLabel: { fontSize: 13 , fontFamily: fonts.body},
+  progressPct: { fontSize: 13, fontFamily: fonts.bodyBold},
   section: {
     fontSize: 12,
-    fontWeight: "800",
+    fontFamily: fonts.bodyBold, 
     letterSpacing: 1,
     marginTop: spacing.xl,
-    marginBottom: spacing.xs,
+    marginBottom: spacing.md,
   },
   lessonRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    padding: spacing.md,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
     minHeight: 64,
   },
   lessonNum: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.pill,
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
     alignItems: "center",
     justifyContent: "center",
   },
-  lessonNumText: { fontSize: 14, fontWeight: "700" },
+  lessonNumText: { fontSize: 14, fontFamily: fonts.bodyBold},
   lessonBody: { flex: 1, gap: 2 },
-  lessonTitle: { fontSize: 16, fontWeight: "600" },
-  lessonMeta: { fontSize: 13 },
+  lessonTitle: { fontSize: 16, fontFamily: fonts.displaySemi},
+  lessonMeta: { fontSize: 13 , fontFamily: fonts.body},
 });

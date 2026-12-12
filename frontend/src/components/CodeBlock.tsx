@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { radius, spacing } from "@/src/theme/colors";
+import { radius, spacing, fonts } from "@/src/theme/colors";
 import { CODE_FONT, useTheme } from "@/src/theme/useTheme";
 
 type TokenType =
@@ -104,7 +104,7 @@ export function CodeBlock({ code }: Props) {
   return (
     <View
       testID="code-block"
-      style={[styles.codeBlock, { backgroundColor: colors.surfaceSecondary }]}
+      style={[styles.codeBlock, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
     >
       <View style={styles.codeHeader}>
         <Ionicons name="logo-python" size={14} color={colors.brand} />
@@ -143,6 +143,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   codeHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  codeLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.5 },
+  codeLabel: { fontSize: 11, fontFamily: fonts.bodyBold, letterSpacing: 0.5 },
   codeText: { fontFamily: CODE_FONT, fontSize: 13.5, lineHeight: 21 },
 });

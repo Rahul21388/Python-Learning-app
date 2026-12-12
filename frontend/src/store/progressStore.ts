@@ -32,6 +32,7 @@ interface ProgressState {
   dailyReminderHour: number; // 0-23, local time
   dailyReminderMinute: number; // 0-59
   textSizeScale: TextSizeScale;
+  dailyChallengeDate: string; // local day (YYYY-MM-DD) the Daily Challenge was last finished
   _hasHydrated: boolean;
 
   markLessonComplete: (lessonId: string) => void;
@@ -45,6 +46,7 @@ interface ProgressState {
   setDailyReminderEnabled: (enabled: boolean) => void;
   setDailyReminderTime: (hour: number, minute: number) => void;
   setTextSizeScale: (scale: TextSizeScale) => void;
+  completeDailyChallenge: () => void;
   setHasHydrated: (v: boolean) => void;
 }
 
@@ -128,6 +130,7 @@ export const useProgressStore = create<ProgressState>((set) => ({
   dailyReminderHour: 19,
   dailyReminderMinute: 0,
   textSizeScale: "medium",
+  dailyChallengeDate: "",
   _hasHydrated: false,
 
   markLessonComplete: (lessonId) =>
@@ -166,6 +169,7 @@ export const useProgressStore = create<ProgressState>((set) => ({
       newlyUnlocked: [],
       bookmarkedLessonIds: new Set(),
       lessonNotes: {},
+      dailyChallengeDate: "",
     }),
 
   dismissBadge: (badgeId) =>
@@ -204,6 +208,15 @@ export const useProgressStore = create<ProgressState>((set) => ({
 
   setTextSizeScale: (scale) => set({ textSizeScale: scale }),
 
+  // Finishing the Daily Challenge counts as activity for the day, so it keeps
+  // the streak going just like completing a lesson.
+  completeDailyChallenge: () =>
+    set((state) => {
+      const streakInfo = computeStreak(state);
+      const next = { ...streakInfo, dailyChallengeDate: streakInfo.lastActiveDate };
+      return { ...next, ...withBadgeUnlocks(state, next) };
+    }),
+
   setHasHydrated: (v) => set({ _hasHydrated: v }),
 }));
 
@@ -225,6 +238,7 @@ export interface ProgressSnapshot {
   dailyReminderHour: number;
   dailyReminderMinute: number;
   textSizeScale: TextSizeScale;
+  dailyChallengeDate?: string; // added in the Learn-series redesign; older saves lack it
 }
 
 function extract(state: ProgressState): ProgressSnapshot {
@@ -243,6 +257,7 @@ function extract(state: ProgressState): ProgressSnapshot {
     dailyReminderHour: state.dailyReminderHour,
     dailyReminderMinute: state.dailyReminderMinute,
     textSizeScale: state.textSizeScale,
+    dailyChallengeDate: state.dailyChallengeDate,
   };
 }
 
@@ -428,6 +443,10 @@ export function sanitizeProgressSnapshot(raw: unknown): ProgressSnapshot | null 
     dailyReminderHour,
     dailyReminderMinute,
     textSizeScale,
+    dailyChallengeDate:
+      typeof obj.dailyChallengeDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(obj.dailyChallengeDate)
+        ? obj.dailyChallengeDate
+        : "",
   };
 }
 

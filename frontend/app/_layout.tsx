@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
+import { useFonts } from "expo-font";
 import { useCallback, useEffect, useRef } from "react";
 import { Image, LogBox, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -34,7 +35,19 @@ const RATING_SHOWN_KEY = "rating_shown_v1";
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded, error] = useIconFonts();
+  const [iconsLoaded, iconsError] = useIconFonts();
+  // Learn-series typography (Plus Jakarta Sans + Nunito), bundled as assets so
+  // they ship with the JS update and work offline. If they fail to load the
+  // app still boots on the system font.
+  const [appFontsLoaded, appFontsError] = useFonts({
+    "PlusJakartaSans-ExtraBold": require("@/assets/fonts/PlusJakartaSans-ExtraBold.ttf"),
+    "PlusJakartaSans-Bold": require("@/assets/fonts/PlusJakartaSans-Bold.ttf"),
+    "PlusJakartaSans-SemiBold": require("@/assets/fonts/PlusJakartaSans-SemiBold.ttf"),
+    "Nunito-Regular": require("@/assets/fonts/Nunito-Regular.ttf"),
+    "Nunito-SemiBold": require("@/assets/fonts/Nunito-SemiBold.ttf"),
+    "Nunito-Bold": require("@/assets/fonts/Nunito-Bold.ttf"),
+  });
+  const loaded = (iconsLoaded || !!iconsError) && (appFontsLoaded || !!appFontsError);
   const { dark } = useTheme();
   const hasHydrated = useProgressStore((s) => s._hasHydrated);
   const quizzesTaken = useProgressStore((s) => Object.keys(s.quizScores).length);
@@ -55,10 +68,10 @@ export default function RootLayout() {
   // it. (Expo Go doesn't hit this: there the font map is the real CDN list,
   // so `loaded` genuinely starts false and the branch below does mount.)
   useEffect(() => {
-    if (loaded || error) {
+    if (loaded) {
       SplashScreen.hideAsync().catch(() => {});
     }
-  }, [loaded, error]);
+  }, [loaded]);
 
   // Once on cold start, re-arm the OS-level daily reminder from persisted
   // settings (covers a reinstall/update wiping the OS schedule). Never
@@ -118,7 +131,7 @@ export default function RootLayout() {
 
   // If the CDN is unreachable we fall through on error rather than wedging
   // the app — icons will tofu, but the app still boots.
-  if (!loaded && !error) {
+  if (!loaded) {
     return (
       <View style={styles.splash} onLayout={onSplashLayout}>
         <Image
@@ -139,6 +152,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="module/[moduleId]" />
           <Stack.Screen name="lesson/[lessonId]" />
+          <Stack.Screen name="daily-challenge" />
         </Stack>
         <BadgeUnlockToast />
       </SafeAreaProvider>
