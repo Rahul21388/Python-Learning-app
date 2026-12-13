@@ -1,6 +1,6 @@
+# Publishes main as an over-the-air update to the "production" channel,
+# which is the Learn Python app that live users have from Google Play.
 name: Update live app (production channel)
-
-on: {}
 
 jobs:
   update_production:
