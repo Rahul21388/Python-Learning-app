@@ -1,0 +1,12 @@
+name: Update live app (production channel)
+
+on: {}
+
+jobs:
+  update_production:
+    name: Publish update to production
+    type: update
+    environment: production
+    params:
+      channel: production
+      platform: android
