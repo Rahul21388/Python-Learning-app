@@ -58,7 +58,7 @@ export interface UseCheckUpdatesResult {
 const MESSAGES: Record<UpdateStatus, string> = {
   idle: "Tap to check for new lessons and quizzes.",
   checking: "Checking for updates…",
-  "up-to-date": "You have the latest lessons.",
+  "up-to-date": "No updates right now. You're on the latest version.",
   available: "An update is available.",
   downloading: "Downloading update…",
   downloaded: "Update ready — restart to apply.",
@@ -119,11 +119,25 @@ export function useCheckUpdates(): UseCheckUpdatesResult {
     if (!supported) return;
     return subscribeToUpdateState((s) => {
       if (!mountedRef.current) return;
+      if (s.isRestarting) {
+        setStatus("applying");
+        return;
+      }
       if (s.isDownloading) {
         setProgress(s.downloadProgress);
         setStatus((prev) => (prev === "applying" ? prev : "downloading"));
+        return;
       }
-      if (s.isRestarting) setStatus("applying");
+      // The download has stopped. The launch check can start a download on
+      // its own, so this listener, not only check(), must end the
+      // "downloading" state, or the spinner keeps going at 100%.
+      if (s.isUpdatePending) {
+        setProgress(null);
+        setStatus((prev) => (prev === "applying" ? prev : "downloaded"));
+      } else if (!runningRef.current) {
+        setProgress(null);
+        setStatus((prev) => (prev === "downloading" ? "up-to-date" : prev));
+      }
     });
   }, [supported]);
 
