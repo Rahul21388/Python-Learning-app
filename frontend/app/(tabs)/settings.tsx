@@ -121,13 +121,14 @@ export default function SettingsScreen() {
       updates.status === "error" &&
       (prev === "checking" || prev === "downloading")
     ) {
-      showToast(updates.error ?? "Update failed", "error");
+      showToast("Couldn't check for updates right now", "error");
     }
   }, [updates.status, updates.error]);
 
   const onCheckUpdates = async () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    await updates.check();
+    // After a failed check, retry() clears the error first, then checks.
+    await (updates.status === "error" ? updates.retry() : updates.check());
   };
 
   const onApplyUpdate = () => {
@@ -135,10 +136,6 @@ export default function SettingsScreen() {
     void updates.applyAndRestart();
   };
 
-  const onRetryUpdate = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    await updates.retry();
-  };
 
   const onSelectTheme = (pref: ThemePreference) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -591,8 +588,7 @@ export default function SettingsScreen() {
             testID="check-updates-button"
             style={[
               styles.row,
-              (updates.restartRequired || updates.status === "error") &&
-                styles.rowBorder,
+              updates.restartRequired && styles.rowBorder,
               { borderColor: colors.divider },
             ]}
             onPress={onCheckUpdates}
@@ -659,11 +655,7 @@ export default function SettingsScreen() {
           {updates.restartRequired && (
             <Pressable
               testID="restart-to-update-button"
-              style={[
-                styles.row,
-                updates.status === "error" && styles.rowBorder,
-                { borderColor: colors.divider },
-              ]}
+              style={styles.row}
               onPress={onApplyUpdate}
             >
               <View style={styles.rowLeft}>
@@ -680,40 +672,6 @@ export default function SettingsScreen() {
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.brand} />
-            </Pressable>
-          )}
-
-          {updates.status === "error" && (
-            <Pressable
-              testID="update-retry-button"
-              style={styles.row}
-              onPress={onRetryUpdate}
-            >
-              <View
-                style={[styles.rowLeft, { flex: 1, marginRight: spacing.sm }]}
-              >
-                <View style={[styles.rowIcon, { backgroundColor: "#FDE7E7" }]}>
-                  <Ionicons
-                    name="alert-circle"
-                    size={18}
-                    color={colors.error}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={[styles.rowLabel, { color: colors.error }]}>
-                    Update failed — tap to retry
-                  </Text>
-                  {updates.error && (
-                    <Text
-                      style={[styles.rowSub, { color: colors.muted }]}
-                      numberOfLines={2}
-                    >
-                      {updates.error}
-                    </Text>
-                  )}
-                </View>
-              </View>
-              <Ionicons name="refresh" size={18} color={colors.error} />
             </Pressable>
           )}
         </View>

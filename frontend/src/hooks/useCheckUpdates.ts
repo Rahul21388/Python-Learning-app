@@ -63,7 +63,7 @@ const MESSAGES: Record<UpdateStatus, string> = {
   downloading: "Downloading update…",
   downloaded: "Update ready — restart to apply.",
   applying: "Restarting…",
-  error: "Couldn't complete the update.",
+  error: "Couldn't check right now. Check your internet and tap to try again.",
   unsupported: "Updates are delivered in the published app.",
 };
 
@@ -98,12 +98,13 @@ export function useCheckUpdates(): UseCheckUpdatesResult {
       if (cancelled || !mountedRef.current) return;
       setLastCheckedAt(meta.lastCheckedAt);
       setCurrentUpdateId(meta.currentUpdateId);
-      setError(meta.lastError);
+      // A failed silent background check (e.g. no internet at launch) is kept
+      // in metadata for diagnostics but never shown to the learner: the next
+      // launch simply tries again. Only a check they start themselves can
+      // show an error, and then in plain words (see STATUS_MESSAGES).
 
       if (meta.pendingUpdateId) {
         setStatus("downloaded");
-      } else if (meta.lastError) {
-        setStatus("error");
       } else if (meta.lastCheckResult === "up-to-date") {
         setStatus("up-to-date");
       }
