@@ -1,6 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import * as DocumentPicker from "expo-document-picker";
+import { useRouter } from "expo-router";
 import { File, Paths } from "expo-file-system";
 import * as Haptics from "expo-haptics";
 import * as Linking from "expo-linking";
@@ -74,6 +75,7 @@ function formatRelativeTime(iso: string | null): string {
 export default function SettingsScreen() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const themePreference = useProgressStore((s) => s.themePreference);
   const setThemePreference = useProgressStore((s) => s.setThemePreference);
   const textSizeScale = useProgressStore((s) => s.textSizeScale);
@@ -251,6 +253,11 @@ export default function SettingsScreen() {
     } catch {
       // No app available to handle the URL (e.g. no mail client) — nothing to recover, just skip.
     }
+  };
+
+  const onOpenLegal = (page: "privacy" | "terms") => {
+    Haptics.selectionAsync();
+    router.push({ pathname: "/legal", params: { page } });
   };
 
   const onMoreApps = () =>
@@ -523,6 +530,40 @@ export default function SettingsScreen() {
         <View
           style={[styles.group, { backgroundColor: colors.surfaceSecondary, borderColor: colors.border, borderWidth: 1 }]}
         >
+          <Pressable
+            testID="privacy-button"
+            style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}
+            onPress={() => onOpenLegal("privacy")}
+          >
+            <View style={styles.rowLeft}>
+              <View
+                style={[styles.rowIcon, { backgroundColor: colors.brandTertiary }]}
+              >
+                <Ionicons name="shield-checkmark" size={18} color={colors.brand} />
+              </View>
+              <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
+                Privacy Policy
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          </Pressable>
+          <Pressable
+            testID="terms-button"
+            style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}
+            onPress={() => onOpenLegal("terms")}
+          >
+            <View style={styles.rowLeft}>
+              <View
+                style={[styles.rowIcon, { backgroundColor: colors.brandTertiary }]}
+              >
+                <Ionicons name="document-text" size={18} color={colors.brand} />
+              </View>
+              <Text style={[styles.rowLabel, { color: colors.onSurface }]}>
+                Terms of Service
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+          </Pressable>
           <Pressable
             testID="more-apps-button"
             style={[styles.row, styles.rowBorder, { borderColor: colors.divider }]}

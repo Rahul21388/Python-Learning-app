@@ -153,6 +153,7 @@ export default function RootLayout() {
           <Stack.Screen name="module/[moduleId]" />
           <Stack.Screen name="lesson/[lessonId]" />
           <Stack.Screen name="daily-challenge" />
+          <Stack.Screen name="legal" />
         </Stack>
         <BadgeUnlockToast />
       </SafeAreaProvider>
