@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { BadgeUnlockToast } from "@/src/components/BadgeUnlockToast";
+import { OtaUpdateGate } from "@/src/components/OtaUpdateGate";
 import { useIconFonts } from "@/src/hooks/use-icon-fonts";
 import {
   runBackgroundUpdateCheck,
@@ -156,6 +157,7 @@ export default function RootLayout() {
           <Stack.Screen name="legal" />
         </Stack>
         <BadgeUnlockToast />
+        <OtaUpdateGate />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
